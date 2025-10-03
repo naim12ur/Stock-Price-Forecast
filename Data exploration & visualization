@@ -1,0 +1,54 @@
+#Code for Plotting the closing price of all stocks over time
+for ticker in tickers:
+  stock =d[d["Ticker"]== ticker]
+
+  if stock.empty:
+    continue
+
+  plt.figure(figsize=(12, 6))
+  plt.plot(stock.index, stock['Close'], label= ticker)
+  plt.title(f'{ticker} Closing Price Over Time')
+  plt.xlabel('Date')
+  plt.ylabel('Closing Price (USD)')
+  plt.grid(True)
+  plt.legend()
+  plt.show
+
+#Create a new column 'Year' and 'Month' from the 'Date' column. Then, plot the average closing price per year for 'AAPL', 'GOOGL', and 'MSFT'.
+d['Year']= d.index.year
+d['Month']= d.index.month
+
+filtered_df= d[d['Ticker'].isin(['AAPL', 'GOOGL', 'MSFT'])]
+average_close_per_year = filtered_df.groupby(['Ticker', 'Year']) ['Close'].mean().unstack(level=0)
+plt.figure(figsize=(12,6))
+average_close_per_year.plot(kind= 'line', ax=plt.gca())
+plt.title('Averahe Closing Price Per Year for AAPL, GOOGL, and MSFT')
+plt.xlabel('Year')
+plt.ylabel('Average Closing Price (USD)')
+plt.legend(title='Ticker')
+plt.grid(True)
+plt.show()
+
+
+# Create a box plot to visualize the distribution of closing prices for different countries.
+
+plt.figure(figsize=(15,7))
+d.boxplot('Close', by='Country')
+plt.title('Distribution of Closing Prices by COuntry')
+plt.xlabel('Country')
+plt.ylabel('Closing Price (USD)')
+plt.xticks(rotation=90)
+plt.suptitle('')
+plt.tight_layout()
+plt.show()
+
+
+# Creating a Heatmap to show the correlation between the numerical columns
+
+import seaborn as sns
+numerical_cols = d.select_dtypes(include=np.number)
+correlation_matrix = numerical_cols.corr()
+plt.figure(figsize=(10, 8))
+sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=".2f")
+plt.title('Correlation Heatmap of Numerical Columns')
+plt.show()
